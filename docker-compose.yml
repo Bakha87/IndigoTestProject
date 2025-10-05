@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: indigo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 10
+      start_period: 5s
+
+  migrate:
+    image: migrate/migrate:v4.15.1
+    volumes:
+      - ./migrations:/migrations
+    depends_on:
+      - db
+    entrypoint: [
+      "migrate",
+      "-path=/migrations/schema",
+      "-database=postgres://postgres:root@db:5432/indigo?sslmode=disable",
+      "up"
+    ]
+
+  app:
+    build: .
+    container_name: indigo_app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+      - "5301:5301"
+    volumes:
+      - ./config.yml:/config.yml
+      - ./migrations:/migrations
+    command: ["/bin/app"]
+
+volumes:
+  pg_data:

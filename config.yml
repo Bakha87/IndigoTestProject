@@ -1,0 +1,9 @@
+app:
+  name: 'IndigoSoft test project'
+  version: '1.0.0'
+
+postgres:
+  url: 'postgres://postgres:root@db:5432/indigo'
+  #url: 'postgres://postgres:root@localhost:5432/postgres'
+  poolMax: 20
+  connAttempts: 5

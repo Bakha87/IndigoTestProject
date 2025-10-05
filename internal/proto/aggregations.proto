@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package proto;
+
+option go_package = "internal/proto/proto";
+
+import "google/protobuf/timestamp.proto";
+
+service AggregationService {
+  rpc GetAggregations (GetAggregationsRequest) returns (GetAggregationsResponse);
+}
+
+message GetAggregationsRequest {
+  string id = 1;
+  google.protobuf.Timestamp from = 2;
+  google.protobuf.Timestamp to = 3;
+}
+
+message GetAggregationsResponse {
+  repeated AggregationData data = 1;
+}
+
+message AggregationData {
+  string id = 1;
+  google.protobuf.Timestamp packet_date = 2;
+  int32 max_value = 3;
+}
